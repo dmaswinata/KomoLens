@@ -1,22 +1,19 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- KomoLens chibi lens mascot -->
-<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-  <!-- Navy accent circle base -->
-  <circle cx="60" cy="60" r="50" fill="#2C3E50"/>
-  <!-- Lens/magnifying glass shape -->
-  <path d="M35 45 Q60 30 85 45" stroke="#FFB7B2" stroke-width="8" fill="none"/>
-  <!-- Cat ears -->
-  <path d="M45 55 Q50 40 55 55" stroke="#FFB7B2" stroke-width="6" fill="#FFC8D7"/>
-  <path d="M75 55 Q80 40 85 55" stroke="#FFB7B2" stroke-width="6" fill="#FFC8D7"/>
-  <!-- Glass/magnifier -->
-  <ellipse cx="60" cy="65" rx="30" ry="25" fill="#FFF5E5"/>
-  <!-- Decorative elements -->
-  <circle cx="50" cy="50" r="3" fill="#FFB7B2"/>
-  <circle cx="70" cy="50" r="3" fill="#FFB7B2"/>
-  <!-- Kaomoji expression: (˵ •̀ᴗ-)✧ -->
-  <path d="M55 70 Q58 73 60 77 Q62 73 65 70" stroke="#FFB7B2" stroke-width="2" fill="none" />
-  <path d="M55 85 Q60 88 65 85" stroke="#FFB7B2" stroke-width="2" fill="none" />
-  <!-- Sakura pink cheeks -->
-  <circle cx="52" cy="78" r="5" fill="#FF6B6B"/>
-  <circle cx="68" cy="78" r="5" fill="#FF6B6B"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120">
+  <title>KomoLens</title>
+  <circle cx="60" cy="60" r="58" fill="#FFC8D7"/>
+  <path d="M32,55 L33,31 Q34,26 39,29 L55,41 Z" fill="#FFFFFF" stroke="#4A3B52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M88,55 L87,31 Q86,26 81,29 L65,41 Z" fill="#FFFFFF" stroke="#4A3B52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36,46 L37,34 L47,41 Z" fill="#FF9FB5"/>
+  <path d="M84,46 L83,34 L73,41 Z" fill="#FF9FB5"/>
+  <path d="M28,63a32,28 0 1,0 64,0a32,28 0 1,0 -64,0z" fill="#FFFFFF" stroke="#4A3B52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M62,61a11,11 0 1,0 22,0a11,11 0 1,0 -22,0z" fill="#D6F1FF" stroke="#F2B84B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M81,69 L91,82" fill="none" stroke="#F2B84B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41,62 Q47,54 53,62" fill="none" stroke="#4A3B52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M68,61a5,6 0 1,0 10,0a5,6 0 1,0 -10,0z" fill="#4A3B52"/>
+  <path d="M73,58.5a2,2 0 1,0 4,0a2,2 0 1,0 -4,0z" fill="#FFFFFF"/>
+  <path d="M70.5,63.5a1,1 0 1,0 2,0a1,1 0 1,0 -2,0z" fill="#FFFFFF"/>
+  <path d="M35.5,72a5.5,3.5 0 1,0 11.0,0a5.5,3.5 0 1,0 -11.0,0z" fill="#FFB3C1"/>
+  <path d="M71.5,75a5.5,3.5 0 1,0 11.0,0a5.5,3.5 0 1,0 -11.0,0z" fill="#FFB3C1"/>
+  <path d="M54,71 Q57,76 60,71 Q63,76 66,71" fill="none" stroke="#4A3B52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M96,34 Q97.5,40.5 104,42 Q97.5,43.5 96,50 Q94.5,43.5 88,42 Q94.5,40.5 96,34Z" fill="#FFD666"/>
 </svg>

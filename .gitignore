@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+local.properties
+rust-core/target/
+app/src/main/jniLibs/
+*.jks
+*.keystore
+*.jks.base64.txt

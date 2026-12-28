@@ -1,40 +1,7 @@
 <resources>
-    <!-- KomoLens UI theme -->
-    <style name="KomoLensTheme" parent="Theme.KomoLens">
-        <!-- Customize your theme here. -->
+    <style name="Theme.KomoLens" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/komo_cream</item>
+        <item name="android:statusBarColor">@color/komo_cream</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
-
-    <!-- Component styles -->
-    <style name="KomoRoundedButton">
-        <item name="android:background">@color/komoPink</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:padding">@dimen/komo_padding_md</item>
-        <item name="android:borderRadius">@dimen/komo_border_radius</item>
-    </style>
-
-    <style name="KomoCard">
-        <item name="android:background">@color/komoCream</item>
-        <item name="android:padding">@dimen/komo_padding_md</item>
-        <item name="android:borderRadius">@dimen/komo_border_radius</item>
-    </style>
-
-    <style name="KomoToggleTrack">
-        <item name="android:background">#E0E0E0</item>
-    </style>
-
-    <style name="KomoToggleThumb">
-        <item name="android:background">#FFB7B2</item>
-        <item name="android:padding">2dp</item>
-    </style>
-
-    <!-- Dimensions -->
-    <dimen name="komo_padding_sm">8dp</dimen>
-    <dimen name="komo_padding_md">16dp</dimen>
-    <dimen name="komo_padding_lg">24dp</dimen>
-    <dimen name="komo_border_radius">12dp</dimen>
-    <dimen name="komo_font_size_sm">12sp</dimen>
-    <dimen name="komo_font_size_md">14sp</dimen>
-    <dimen name="komo_font_size_lg">16sp</dimen>
-    <dimen name="komo_overlay_opacity">0.85</dimen>
-    <dimen name="komo_bubble_size">200dp</dimen>
 </resources>

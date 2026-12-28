@@ -1,4 +1,13 @@
-# KomoLens (˵ •̀ ᴗ - ˵ ) ✧
+<p align="center">
+  <img src="assets/logo.svg" width="160" alt="KomoLens mascot: a winking cat holding a magnifying glass" />
+</p>
+
+<h1 align="center">KomoLens (˵ •̀ ᴗ - ˵ ) ✧</h1>
+
+<p align="center">
+  <a href="https://github.com/dmaswinata/KomoLens/actions/workflows/build_apk.yml"><img src="https://github.com/dmaswinata/KomoLens/actions/workflows/build_apk.yml/badge.svg" alt="Build APK" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-pink" alt="MIT License" /></a>
+</p>
 
 A cute, lightweight, and fast **Android screen OCR & text-injection translator** built with **Kotlin + Rust** for smooth real-time translation while playing **Tyranor Next** visual novels and games.
 
@@ -6,7 +15,11 @@ No paid AI APIs. No cracked or scraped API keys. Just clean, free **offline and 
 
 ---
 
-## ✨ Features
+> 🚧 **Status: early development.** The Rust text pipeline is implemented and tested. The Android app is still a placeholder screen: screen capture, OCR, the overlay, and the Kotlin ↔ Rust bridge are not built yet.
+
+---
+
+## ✨ Planned Features
 
 - **Dual Capture Modes (OCR & Hook/Inject)**
   - **Screen OCR Mode**: Captures dialogue regions via Android `MediaProjection` and extracts text cleanly without lagging the game.
@@ -25,12 +38,6 @@ No paid AI APIs. No cracked or scraped API keys. Just clean, free **offline and 
   - **Rust** handles performance-critical tasks via JNI/UniFFI: image preprocessing, text deduplication, regex/placeholder protection, caching, and translation pipeline routing.
 - **Cozy Floating Overlay**
   - Compact draggable bubble, customizable subtitle box (font size, opacity, ruby/furigana toggle), tap-to-pause, and copy-line shortcut.
-
-<p align="center">
-  <img src="assets/logo.svg" width="140" alt="KomoLens Logo" />
-</p>
-
----
 
 ## 🧠 Architecture & Data Flow
 
@@ -56,15 +63,41 @@ KomoLens combines Kotlin and Rust to deliver a lightweight, fast screen translat
 
 ---
 
+## 🛠️ Build
+
+**With GitHub Actions:** push to `main` or run **Build APK** from the Actions tab, then download `KomoLens-debug-apk` from the run's artifacts.
+
+**Locally** (JDK 17, Android SDK 34 + NDK, Rust, Gradle 8.9; the repo has no Gradle wrapper yet):
+
+```bash
+rustup target add aarch64-linux-android
+cargo install cargo-ndk --locked
+(cd rust-core && cargo ndk -t arm64-v8a --platform 26 -o ../app/src/main/jniLibs build --release)
+gradle assembleDebug
+```
+
+**Signed release (optional):** add these repository secrets. A release APK is then built on every non-PR run on `main`.
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | `base64 -w 0 your-key.jks` |
+| `KEY_STORE_PASSWORD` | Keystore password |
+| `KEY_ALIAS` | Key alias (default `komolens`) |
+| `KEY_PASSWORD` | Key password (defaults to the store password) |
+
+Never commit the keystore to the repository.
+
+---
+
 ## 🗺️ Roadmap
 
-### Phase 1 — Foundation & Core Bridge (v0.1) ✅
+### Phase 1 — Foundation & Core Bridge (v0.1) 🚧
 
 - [x] Set up Kotlin Android project (`build.gradle.kts`) targeting `arm64-v8a`
-- [x] Set up `rust-core` (`cdylib`) compiled via `cargo-ndk` into `app/src/main/jniLibs/arm64-v8a/`
-- [x] Define clean JNI / UniFFI contract between `KomoCoreBridge.kt` and `rust-core/src/lib.rs`
-- [x] Add GitHub Actions workflow (`build-apk.yml`) to compile Rust `.so` and build APKs automatically
-- [x] Build basic settings screen for source language (`ja`, `zh-Hans`, `zh-Hant`), target language, and backend mode
+- [x] Set up `rust-core` (`cdylib`) with JNI exports in `rust-core/src/lib.rs`
+- [x] Add GitHub Actions workflow (`build_apk.yml`) to compile the Rust `.so` and build APKs
+- [ ] Add the Kotlin side of the JNI contract (`KomoCoreBridge.kt`)
+- [ ] Build the settings screen for source language (`ja`, `zh-Hans`, `zh-Hant`), target language, and backend mode
 
 ### Phase 2 — Screen OCR & Floating Overlay (v0.2)
 

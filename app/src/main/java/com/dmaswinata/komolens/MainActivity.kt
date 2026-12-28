@@ -3,57 +3,57 @@ package com.dmaswinata.komolens
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.readonly.readOnlyString
-import androidx.compose.ui.semantics.Semantics
-import androidx.compose.ui.systemsystem
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.px
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.compose.viewModelStore
-import com.dmaswinata.komolens.ui.components.{TranslationModeToggle, LanguagePicker, QuickSettings, SubtitleOverlay}
-import com.dmaswinata.komolens.ui.theme.KomoLensTheme
-import com.dmaswinata.komolens.ui.screen.{SettingsScreen, ModelManagerScreen}
+
+private val KomoColors = lightColorScheme(
+    primary = Color(0xFFE8788A),
+    background = Color(0xFFFFF5E5),
+    onBackground = Color(0xFF2C3E50),
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            KomoLensTheme {
-                // Initialize core Rust library
-                val context = LocalContext
-                // TODO: Initialize JNI bridge with Rust core
-                // TODO: Setup MediaProjection, overlays, and UI state
+            MaterialTheme(colorScheme = KomoColors) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    color = MaterialTheme.colorScheme.background,
                 ) {
-                    // Dashboard UI
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(dp(16))
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                     ) {
-                        // Placeholder for dashboard content
-                        // TODO: Implement full dashboard with:
-                        // - Start/pause translation
-                        // - Language selection
-                        // - Engine mode picker
-                        // - OCR status
-                        // - Overlay permission status
-                        // - Model availability
-                        // - Tyranor session status
+                        Image(
+                            painter = painterResource(R.drawable.ic_launcher_foreground),
+                            contentDescription = null,
+                            modifier = Modifier.size(180.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_status),
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
             }
