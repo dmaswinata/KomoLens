@@ -1,0 +1,15 @@
+      - name: Generate JKS and Base64
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p out
+          keytool -genkeypair -v \
+            -keystore out/komolens-release.jks \
+            -alias komolens \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEYSTORE_PASSWORD" \
+            -dname "CN=KomoLens, OU=Dev, O=KomoLens, L=jakarta, ST=jawabarat, C=ID"
+          base64 -w 0 out/komolens-release.jks > out/signing_key_base64.txt
