@@ -65,7 +65,10 @@ KomoLens combines Kotlin and Rust to deliver a lightweight, fast screen translat
 
 ## 🛠️ Build
 
-**With GitHub Actions:** push to `main` or run **Build APK** from the Actions tab, then download `KomoLens-debug-apk` from the run's artifacts.
+**Automatic (GitHub Actions):** every push to `main` builds the APK and, if the build succeeds, publishes it on the [Releases](https://github.com/dmaswinata/KomoLens/releases) page. Just download and install.
+
+- With signing secrets set: the release has a signed `app-release.apk` and `app-debug.apk`.
+- Without them: the release is marked *pre-release* and has `app-debug.apk` only. Uninstall the previous build before installing a newer one.
 
 **Locally** (JDK 17, Android SDK 34 + NDK, Rust, Gradle 8.9; the repo has no Gradle wrapper yet):
 
@@ -76,7 +79,7 @@ cargo install cargo-ndk --locked
 gradle assembleDebug
 ```
 
-**Signed release (optional):** add these repository secrets. A release APK is then built on every non-PR run on `main`.
+**Signed release (optional):** add these repository secrets to get a signed release APK.
 
 | Secret | Value |
 | --- | --- |
@@ -142,6 +145,31 @@ Never commit the keystore to the repository.
 - [ ] Add tap-a-word quick dictionary lookup (offline dictionary pack support)
 - [ ] Add import/export for per-game presets, OCR regions, regex rules, and glossaries (JSON)
 - [ ] Add battery-saver frame-rate throttling during static scenes and CG galleries
+
+### Phase 7 — Game Profiles & Library (v0.7)
+
+- [ ] Add a game library with cover art and one-tap profile switching
+- [ ] Auto-load OCR region, language, and glossary per game
+- [ ] Share community profiles as importable files
+
+### Phase 8 — Smarter Reading Tools (v0.8)
+
+- [ ] Add text-to-speech for source lines using Android's built-in voices
+- [ ] Save words to a personal vocabulary list
+- [ ] Export vocabulary as CSV for Anki
+
+### Phase 9 — Cute Customization (v0.9)
+
+- [ ] Add pastel themes (Sakura, Matcha, Lavender, Night)
+- [ ] Add mascot reactions on the floating bubble
+- [ ] Add custom subtitle fonts and bubble skins
+
+### Phase 10 — Stable Release (v1.0)
+
+- [ ] Test on a range of devices and Android versions
+- [ ] Profile battery, memory, and OCR latency
+- [ ] Add in-app onboarding and a troubleshooting guide
+- [ ] Localize the UI (English, Indonesian, Japanese, Chinese)
 
 ---
 
