@@ -115,6 +115,7 @@ dependencies {
     // On-device OCR engines (Japanese & Chinese scripts) behind replaceable OcrEngine interface.
     implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.google.mlkit:translate:17.0.3")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

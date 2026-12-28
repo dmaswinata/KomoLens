@@ -15,7 +15,7 @@ No paid AI APIs. No cracked or scraped API keys. Just clean, free **offline and 
 
 ---
 
-> 🚧 **Status: early development.** The Rust text pipeline is implemented and tested. The Android app is still a placeholder screen: screen capture, OCR, the overlay, and the Kotlin ↔ Rust bridge are not built yet.
+> 🚧 **Status: early alpha.** Tap-to-translate is implemented with on-device ML Kit OCR and translation (Japanese/Chinese to Indonesian/English); internet is needed once to download the models. Auto-translate, region selection, text hook, and the Rust bridge are not built yet.
 
 ---
 

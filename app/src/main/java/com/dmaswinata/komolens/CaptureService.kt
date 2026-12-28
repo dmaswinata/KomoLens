@@ -1,0 +1,252 @@
+package com.dmaswinata.komolens
+
+import android.app.*
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.content.res.Configuration
+import android.graphics.*
+import android.graphics.drawable.GradientDrawable
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.ImageReader
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.*
+import android.util.DisplayMetrics
+import android.view.*
+import android.widget.TextView
+import com.google.mlkit.nl.translate.Translation
+import com.google.mlkit.nl.translate.Translator
+import com.google.mlkit.nl.translate.TranslatorOptions
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import kotlin.math.abs
+
+class CaptureService : Service() {
+    private var projection: MediaProjection? = null
+    private var display: VirtualDisplay? = null
+    private var reader: ImageReader? = null
+    private var recognizer: TextRecognizer? = null
+    private var translator: Translator? = null
+    private var bubble: TextView? = null
+    private var card: TextView? = null
+    private var bottomOnly = true
+    private var busy = false
+    private val main = Handler(Looper.getMainLooper())
+    private val windows by lazy { getSystemService(WindowManager::class.java) }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (projection != null) return START_NOT_STICKY
+        val data: Intent? = intent?.getParcelableExtra("data")
+        if (intent == null || data == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        goForeground()
+        val source = intent.getStringExtra("source") ?: "ja"
+        val target = intent.getStringExtra("target") ?: "id"
+        bottomOnly = intent.getBooleanExtra("bottomOnly", true)
+        recognizer = if (source == "ja") {
+            TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+        } else {
+            TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+        }
+        translator = Translation.getClient(
+            TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build()
+        )
+        val manager = getSystemService(MediaProjectionManager::class.java)
+        val p = manager.getMediaProjection(intent.getIntExtra("code", Activity.RESULT_CANCELED), data)
+        if (p == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        projection = p
+        p.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() = stopSelf()
+        }, main)
+        val m = metrics()
+        val r = newReader(m)
+        display = p.createVirtualDisplay(
+            "komolens", m.widthPixels, m.heightPixels, m.densityDpi,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, r.surface, null, main
+        )
+        showOverlay()
+        return START_NOT_STICKY
+    }
+
+    private fun goForeground() {
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel("capture", "KomoLens", NotificationManager.IMPORTANCE_LOW)
+        )
+        val note = Notification.Builder(this, "capture")
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle("KomoLens aktif")
+            .setContentText("Tahan tombol 訳 untuk berhenti")
+            .build()
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        } else {
+            startForeground(1, note)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun metrics() = DisplayMetrics().also { windows.defaultDisplay.getRealMetrics(it) }
+
+    private fun newReader(m: DisplayMetrics): ImageReader =
+        ImageReader.newInstance(m.widthPixels, m.heightPixels, PixelFormat.RGBA_8888, 3)
+            .also { reader = it }
+
+    // Games usually rotate to landscape, so the capture surface has to follow.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val d = display ?: return
+        val old = reader
+        val m = metrics()
+        val r = newReader(m)
+        d.resize(m.widthPixels, m.heightPixels, m.densityDpi)
+        d.surface = r.surface
+        old?.close()
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
+        setStroke(dp(2), Color.parseColor("#FF9FB5"))
+    }
+
+    private fun params(w: Int, h: Int) = WindowManager.LayoutParams(
+        w, h, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
+    )
+
+    private fun showOverlay() {
+        val text = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = 16f
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            background = rounded(Color.parseColor("#E62C2438"), 18)
+            visibility = View.GONE
+            setOnClickListener { visibility = View.GONE }
+        }
+        windows.addView(text, params(-1, -2).apply { gravity = Gravity.TOP })
+        card = text
+
+        val button = TextView(this).apply {
+            this.text = "訳"
+            textSize = 22f
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor("#4A3B52"))
+            background = rounded(Color.parseColor("#FFC8D7"), 28)
+        }
+        val lp = params(dp(56), dp(56)).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = dp(8)
+            y = dp(120)
+        }
+        var downX = 0f
+        var downY = 0f
+        var startX = 0
+        var startY = 0
+        var moved = false
+        val stop = Runnable { stopSelf() }
+        button.setOnTouchListener { _, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = e.rawX; downY = e.rawY; startX = lp.x; startY = lp.y; moved = false
+                    main.postDelayed(stop, 900)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (abs(e.rawX - downX) > dp(8) || abs(e.rawY - downY) > dp(8)) {
+                        moved = true
+                        main.removeCallbacks(stop)
+                        lp.x = startX + (e.rawX - downX).toInt()
+                        lp.y = startY + (e.rawY - downY).toInt()
+                        windows.updateViewLayout(button, lp)
+                    }
+                }
+                MotionEvent.ACTION_UP -> {
+                    main.removeCallbacks(stop)
+                    if (!moved) translateScreen()
+                }
+                MotionEvent.ACTION_CANCEL -> main.removeCallbacks(stop)
+            }
+            true
+        }
+        windows.addView(button, lp)
+        bubble = button
+    }
+
+    private fun translateScreen() {
+        if (busy) return
+        busy = true
+        reader?.acquireLatestImage()?.close()
+        bubble?.visibility = View.INVISIBLE
+        card?.visibility = View.GONE
+        main.postDelayed({
+            val shot = grab()
+            bubble?.visibility = View.VISIBLE
+            if (shot == null) show("Layar belum tertangkap, coba ketuk lagi.") else recognize(shot)
+        }, 350)
+    }
+
+    private fun grab(): Bitmap? {
+        val image = reader?.acquireLatestImage() ?: return null
+        return image.use {
+            val plane = it.planes[0]
+            val full = Bitmap.createBitmap(
+                plane.rowStride / plane.pixelStride, it.height, Bitmap.Config.ARGB_8888
+            )
+            full.copyPixelsFromBuffer(plane.buffer)
+            val top = if (bottomOnly) it.height * 55 / 100 else 0
+            Bitmap.createBitmap(full, 0, top, it.width, it.height - top)
+        }
+    }
+
+    private fun recognize(shot: Bitmap) {
+        val ocr = recognizer ?: return
+        val tr = translator ?: return
+        show("Membaca teks…", done = false)
+        ocr.process(InputImage.fromBitmap(shot, 0))
+            .addOnSuccessListener { result ->
+                val source = result.textBlocks.joinToString("\n") { it.text.replace("\n", "") }
+                if (source.isBlank()) {
+                    show("Tidak ada teks. Coba matikan “Hanya area bawah”.")
+                } else {
+                    show("Menerjemahkan… (pertama kali mengunduh model)", done = false)
+                    tr.downloadModelIfNeeded()
+                        .onSuccessTask { tr.translate(source) }
+                        .addOnSuccessListener { show(it) }
+                        .addOnFailureListener { show("Gagal menerjemahkan: ${it.message}") }
+                }
+            }
+            .addOnFailureListener { show("OCR gagal: ${it.message}") }
+    }
+
+    private fun show(message: String, done: Boolean = true) {
+        card?.text = message
+        card?.visibility = View.VISIBLE
+        if (done) busy = false
+    }
+
+    override fun onDestroy() {
+        main.removeCallbacksAndMessages(null)
+        bubble?.let { windows.removeView(it) }
+        card?.let { windows.removeView(it) }
+        bubble = null
+        card = null
+        display?.release()
+        projection?.stop()
+        reader?.close()
+        recognizer?.close()
+        translator?.close()
+        super.onDestroy()
+    }
+}
