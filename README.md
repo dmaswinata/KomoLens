@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-pink" alt="MIT License" /></a>
 </p>
 
-A cute, lightweight, and fast **Android screen OCR & text-injection translator** built with **Kotlin + Rust** for smooth real-time translation while playing **Tyranor Next** visual novels and games.
+A cute, lightweight, and fast **Android screen OCR & text-injection translator** built with **Kotlin + Rust** for smooth real-time translation while playing a visual novels or games.
 
 No paid AI APIs. No cracked or scraped API keys. Just clean, free **offline and online** translation right on your phone! (づ｡◕‿‿◕｡)づ
 
