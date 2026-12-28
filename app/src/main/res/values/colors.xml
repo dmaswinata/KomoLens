@@ -1,0 +1,33 @@
+<resources>
+    <!-- KomoLens Theme -->
+    <style name="Theme.KomoLens" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">#FFB7B2</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <!-- Secondary color -->
+        <item name="colorSecondary">#8C9EFF</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <!-- Background -->
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#000000</item>
+        <!-- Custom colors for KomoLens pastel aesthetic -->
+        <item name="colorKomoPink">#FFC8D7</item>
+        <item name="colorKomaCream">#FFF5E5</item>
+        <item name="colorKomaSlate">#E8EFFD</item>
+        <item name="colorKomaNavy">#2C3E50</item>
+    </style>
+
+    <!-- Text styles -->
+    <style name="Text.KomoHeadline" parent="TextAppearance.Material3.Headline6">
+        <item name="android:textColor">#2C3E50</item>
+    </style>
+
+    <style name="Text.KomoBody" parent="TextAppearance.Material3.Body1">
+        <item name="android:textColor">#5D6D7E</item>
+    </style>
+
+    <style name="Text.KomoCaption" parent="TextAppearance.Material3.Caption">
+        <item name="android:textColor">#8899A9</item>
+    </style>
+</resources>

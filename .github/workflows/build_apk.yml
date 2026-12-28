@@ -1,0 +1,178 @@
+name: KomoLens CI/CD
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+    workflow_dispatch:
+
+jobs:
+    # Validation job - runs on PRs and pushes
+    validate:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+                uses: actions/checkout@v4
+
+            - name: Set up JDK
+                uses: actions/setup-java@v4
+                with:
+                    distribution: temurin
+                    java-version: '21'
+
+            - name: Set up Cargo
+                uses: actions-rs/cargo@v1
+                with:
+                    target-dir: /tmp/cargo-target
+
+            - name: Set up Android SDK
+                uses: actions/setup-android@v3
+                with:
+                    api-level: 34
+                    platform-level: 34
+
+            - name: Install cargo-ndk
+                run: cargo install cargo-ndk
+
+            - name: Build Rust core for arm64-v8a
+                run: |
+                    cargo ndk -t arm64-v8a -o app/src/main/jniLibs build --release --manifest-path rust-core/Cargo.toml
+
+            - name: Verify Rust library exists
+                run: |
+                    if [ ! -f app/src/main/jniLibs/arm64-v8a/libkomolens_core.so ]; then
+                        echo "Rust library build failed!"
+                        exit 1
+                    fi
+                    echo "Rust library built successfully"
+
+            - name: Grant permissions
+                run: chmod +x gradlew
+
+            - name: Run Android lint
+                run: ./gradlew lintDebug
+
+            - name: Run unit tests
+                run: ./gradlew testDebugUnitTest
+
+            - name: Generate APK (debug)
+                run: ./gradlew assembleDebug
+
+            - name: Verify APK exists
+                run: |
+                    if [ ! -f app/build/outputs/apk/debug/app-debug.apk ]; then
+                        echo "Debug APK build failed!"
+                        exit 1
+                    fi
+                    echo "Debug APK built successfully"
+
+            - name: Upload debug APK as artifact
+                uses: actions/upload-artifact@v4
+                with:
+                    name: KomoLens-debug-apk
+                    path: app/build/outputs/apk/debug/app-debug.apk
+
+    # Release job - runs only on pushes to main
+    release:
+        needs: validate
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+                uses: actions/checkout@v4
+
+            - name: Set up JDK
+                uses: actions/setup-java@v4
+                with:
+                    distribution: temurin
+                    java-version: '21'
+
+            - name: Set up Cargo
+                uses: actions-rs/cargo@v1
+                with:
+                    target-dir: /tmp/cargo-target
+
+            - name: Set up Android SDK
+                uses: actions/setup-android@v3
+                with:
+                    api-level: 34
+                    platform-level: 34
+
+            - name: Install cargo-ndk
+                run: cargo install cargo-ndk
+
+            - name: Build Rust core for arm64-v8a
+                run: |
+                    cargo ndk -t arm64-v8a -o app/src/main/jniLibs build --release --manifest-path rust-core/Cargo.toml
+
+            - name: Verify Rust library exists
+                run: |
+                    if [ ! -f app/src/main/jniLibs/arm64-v8a/libkomolens_core.so ]; then
+                        echo "Rust library build failed!"
+                        exit 1
+                    fi
+
+            - name: Set up signing secrets
+                if: env.KEYSTORE_BASE64 != ''
+                run: |
+                    echo KEYSTORE_BASE64=${KEYSTORE_BASE64} > /tmp/keystore.env
+                    echo KEY_STORE_PASSWORD=${KEY_STORE_PASSWORD} >> /tmp/keystore.env
+                    echo KEY_ALIAS=${KEY_ALIAS} >> /tmp/keystore.env
+                    echo KEY_PASSWORD=${KEY_PASSWORD} >> /tmp/keystore.env
+
+            - name: Decode keystore
+                if: env.KEYSTORE_BASE64 != ''
+                run: |
+                    base64 -d /tmp/keystore.env > app/release.keystore
+                    chmod 600 app/release.keystore
+
+            - name: Build Release APK
+                if: env.KEYSTORE_BASE64 != ''
+                run: |
+                    ./gradlew assembleRelease
+                else
+                run: |
+                    echo "No keystore configured - building unsigned debug APK for validation"
+                    ./gradlew assembleDebug
+
+            - name: Verify Release APK exists
+                run: |
+                    if [ ! -f app/build/outputs/release/app-release.apk ]; then
+                        echo "Release APK build failed!"
+                        exit 1
+                    fi
+                    echo "Release APK built successfully"
+
+            - name: Sign Release APK (if keystore configured)
+                if: env.KEYSTORE_BASE64 != ''
+                run: |
+                    # Sign the release APK
+                    apksigner sign --ks app/release.keystore --ks-key-alias $KEY_ALIAS --ks-pass pass:$KEY_STORE_PASSWORD --out app/build/outputs/release/app-release-signed.apk app/build/outputs/release/app-release.apk
+
+            - name: Verify APK signature
+                run: |
+                    apksigner verify --print-certs app/build/outputs/release/app-release-signed.apk
+
+            - name: Get version information
+                run: |
+                    VERSION_CODE=$(grep versionCode app/build/outputs/apk/debug/base.apk | head -1 | cut -d'=' -f2)
+                    COMMIT_COUNT=$(git rev-list --count HEAD)
+                    PHASE=1
+                    VERSION="0.${PHASE}${COMMIT_COUNT}"
+                    echo "Version: $VERSION"
+                    echo "VersionCode: $VERSION_CODE"
+                    echo "Git commit: $(git rev-parse --short HEAD)"
+                    echo "Git tag: $(git describe --tags --always 2>/dev/null || echo 'none')"
+
+            - name: Create GitHub Release
+                if: false  # Manual step - disabled for safety
+                # Uses: softprops/action-gh-release
+                # With: tag_name, name, body, files
+
+            - name: Upload signed APK
+                if: false  # Manual step - disabled for safety
+                uses: actions/upload-artifact@v4
+                with:
+                    name: KomoLens-v0.1xx-signed.apk
+                    path: app/build/outputs/release/app-release-signed.apk

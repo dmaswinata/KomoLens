@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KomoLens chibi lens mascot -->
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Navy accent circle base -->
+  <circle cx="60" cy="60" r="50" fill="#2C3E50"/>
+  <!-- Lens/magnifying glass shape -->
+  <path d="M35 45 Q60 30 85 45" stroke="#FFB7B2" stroke-width="8" fill="none"/>
+  <!-- Cat ears -->
+  <path d="M45 55 Q50 40 55 55" stroke="#FFB7B2" stroke-width="6" fill="#FFC8D7"/>
+  <path d="M75 55 Q80 40 85 55" stroke="#FFB7B2" stroke-width="6" fill="#FFC8D7"/>
+  <!-- Glass/magnifier -->
+  <ellipse cx="60" cy="65" rx="30" ry="25" fill="#FFF5E5"/>
+  <!-- Decorative elements -->
+  <circle cx="50" cy="50" r="3" fill="#FFB7B2"/>
+  <circle cx="70" cy="50" r="3" fill="#FFB7B2"/>
+  <!-- Kaomoji expression: (˵ •̀ᴗ-)✧ -->
+  <path d="M55 70 Q58 73 60 77 Q62 73 65 70" stroke="#FFB7B2" stroke-width="2" fill="none" />
+  <path d="M55 85 Q60 88 65 85" stroke="#FFB7B2" stroke-width="2" fill="none" />
+  <!-- Sakura pink cheeks -->
+  <circle cx="52" cy="78" r="5" fill="#FF6B6B"/>
+  <circle cx="68" cy="78" r="5" fill="#FF6B6B"/>
+</svg>

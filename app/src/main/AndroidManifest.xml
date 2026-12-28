@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.dmaswinata.komolens">
+
+    <!-- Permissions for screen translation overlay -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.ACCESS_FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+    <uses-permission android:name="android.permission.MEDIA_PROJECTION"/>
+
+    <!-- Camera permission for OCR -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_PROJECTION"/>
+
+    <application
+        androidallowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="KomoLens"
+        android:theme="@style/Theme.KomoLens">
+
+        <!-- Main activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="KomoLens">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Screen capture service -->
+        <service
+            android:name=".capture.ScreenCaptureService"
+            android:exported="false"
+            android:foregroundService="true">
+            <intent-filter>
+                <action android:name="com.dmaswinata.komolens.CAPTURE_SERVICE"/>
+            </intent-filter>
+        </service>
+
+        <!-- Floating bubble service -->
+        <service
+            android:name=".overlay.FloatingBubbleService"
+            android:exported="false"
+            android:foregroundService="true">
+            <intent-filter>
+                <action android:name="com.dmaswinata.komolens.FLOATING_SERVICE"/>
+            </intent-filter>
+        </service>
+
+        <!-- JNI bridge -->
+        <meta-data
+            android:name="com.dmaswinata.komolens.core_lib"
+            android:value="libkomolens_core.so"/>
+    </application>
+</manifest>
