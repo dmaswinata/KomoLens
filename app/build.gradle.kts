@@ -112,7 +112,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    // On-device OCR engines (Japanese & Chinese scripts) behind replaceable OcrEngine interface.
+    // On-device OCR engines. Latin recognition enables English game text; CJK engines remain separate.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
     implementation("com.google.mlkit:translate:17.0.3")
