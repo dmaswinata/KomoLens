@@ -137,13 +137,52 @@ class CaptureService : Service() {
         val text = TextView(this).apply {
             setTextColor(Color.WHITE)
             textSize = 16f
+            maxWidth = dp(320)
             setPadding(dp(16), dp(12), dp(16), dp(12))
             background = rounded(Color.parseColor("#E62C2438"), 18)
             visibility = View.GONE
-            setOnClickListener { visibility = View.GONE }
         }
-        text.alpha = (intentOpacity()).coerceIn(0.25f, 1f)
-        windows.addView(text, params(-1, -2).apply { gravity = Gravity.TOP })
+        text.alpha = intentOpacity().coerceIn(0.25f, 1f)
+        val cardParams = params(dp(320), -2).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = dp(16)
+            y = dp(72)
+        }
+        var cardDownX = 0f
+        var cardDownY = 0f
+        var cardStartX = cardParams.x
+        var cardStartY = cardParams.y
+        var cardMoved = false
+        text.setOnTouchListener { view, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    cardDownX = event.rawX
+                    cardDownY = event.rawY
+                    cardStartX = cardParams.x
+                    cardStartY = cardParams.y
+                    cardMoved = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - cardDownX
+                    val dy = event.rawY - cardDownY
+                    if (abs(dx) > dp(5) || abs(dy) > dp(5)) cardMoved = true
+                    if (cardMoved) {
+                        cardParams.x = (cardStartX + dx).toInt().coerceAtLeast(0)
+                        cardParams.y = (cardStartY + dy).toInt().coerceAtLeast(0)
+                        windows.updateViewLayout(view, cardParams)
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!cardMoved) view.visibility = View.GONE
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> true
+                else -> false
+            }
+        }
+        windows.addView(text, cardParams)
         card = text
 
         val button = TextView(this).apply {
