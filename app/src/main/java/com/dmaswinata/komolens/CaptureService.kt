@@ -12,6 +12,7 @@ import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.*
+import com.dmaswinata.komolens.bridge.KomoCoreBridge
 import android.util.DisplayMetrics
 import android.view.*
 import android.widget.TextView
@@ -51,6 +52,9 @@ class CaptureService : Service() {
         goForeground()
         val source = intent.getStringExtra("source") ?: "ja"
         val target = intent.getStringExtra("target") ?: "id"
+        val rustSource = if (source == "zh") "zh-Hans" else source
+        val coreInit = runCatching { KomoCoreBridge.initialize(rustSource, target, java.io.File(filesDir, "komolens-cache.db").absolutePath) }.getOrElse { stopSelf(); return START_NOT_STICKY }
+        if (!coreInit.optBoolean("ok", false)) { stopSelf(); return START_NOT_STICKY }
         bottomOnly = intent.getBooleanExtra("bottomOnly", true)
         serviceOpacity = intent.getFloatExtra("overlayOpacity", 0.92f).coerceIn(0.25f, 1f)
         recognizer = when (source) {
@@ -58,8 +62,9 @@ class CaptureService : Service() {
             "zh", "zh-Hans", "zh-Hant" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
             else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         }
+        val mlKitSource = if (source == "zh-Hans" || source == "zh-Hant") "zh" else source
         translator = Translation.getClient(
-            TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build()
+            TranslatorOptions.Builder().setSourceLanguage(mlKitSource).setTargetLanguage(target).build()
         )
         val manager = getSystemService(MediaProjectionManager::class.java)
         val p = manager.getMediaProjection(intent.getIntExtra("code", Activity.RESULT_CANCELED), data)
@@ -262,15 +267,32 @@ class CaptureService : Service() {
         show("Membaca teks…", done = false)
         ocr.process(InputImage.fromBitmap(shot, 0))
             .addOnSuccessListener { result ->
-                val source = result.textBlocks.joinToString("\n") { it.text.replace("\n", "") }
-                if (source.isBlank()) {
-                    show("Tidak ada teks. Coba matikan “Hanya area bawah”.")
+                val recognizedText = result.textBlocks.joinToString("\n") { it.text }
+                if (recognizedText.isBlank()) {
+                    show("Tidak ada teks. Coba ubah area OCR.")
                 } else {
-                    show("Menerjemahkan… (pertama kali mengunduh model)", done = false)
-                    tr.downloadModelIfNeeded()
-                        .onSuccessTask { tr.translate(source) }
-                        .addOnSuccessListener { show(it) }
-                        .addOnFailureListener { show("Gagal menerjemahkan: ${it.message}") }
+                    Thread({
+                        val pipeline = runCatching {
+                            KomoCoreBridge.processText(recognizedText, SystemClock.elapsedRealtime())
+                        }.getOrNull()
+                        main.post {
+                            if (pipeline == null) {
+                                show("Rust text pipeline unavailable. Check the installed native library.")
+                                return@post
+                            }
+                            if (pipeline.optString("status") == "skipped_unchanged") {
+                                show("Dialog belum berubah.", done = true)
+                                return@post
+                            }
+                            val normalized = pipeline.optString("normalized_text", recognizedText)
+                                .takeIf { it.isNotBlank() } ?: recognizedText
+                            show("Menerjemahkan…", done = false)
+                            tr.downloadModelIfNeeded()
+                                .onSuccessTask { tr.translate(normalized) }
+                                .addOnSuccessListener { show(it) }
+                                .addOnFailureListener { show("Gagal menerjemahkan: " + it.message) }
+                        }
+                    }, "KomoLens-Rust-Pipeline").start()
                 }
             }
             .addOnFailureListener { show("OCR gagal: ${it.message}") }
@@ -293,6 +315,7 @@ class CaptureService : Service() {
         reader?.close()
         recognizer?.close()
         translator?.close()
+        runCatching { KomoCoreBridge.shutdown() }
         super.onDestroy()
     }
 }

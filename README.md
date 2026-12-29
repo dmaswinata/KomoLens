@@ -15,7 +15,7 @@ No paid AI APIs. No cracked or scraped API keys. Just clean, free **offline and 
 
 ---
 
-> 🚧 **Status: early alpha.** Tap-to-translate is implemented with on-device ML Kit OCR and translation (Japanese/Chinese to Indonesian/English); internet is needed once to download the models. Auto-translate, region selection, text hook, and the Rust bridge are not built yet.
+> 🚧 **Status: early alpha.** Tap-to-translate uses on-device ML Kit OCR and translation. The Android-to-Rust JNI bridge now routes recognized text through Rust normalization and duplicate suppression before ML Kit translation. Simplified and Traditional Chinese are selectable separately. Custom region selection, automatic game detection, direct text access, and a complete offline model runtime remain in development.
 
 ---
 
@@ -99,7 +99,7 @@ Never commit the keystore to the repository.
 - [x] Set up Kotlin Android project (`build.gradle.kts`) targeting `arm64-v8a`
 - [x] Set up `rust-core` (`cdylib`) with JNI exports in `rust-core/src/lib.rs`
 - [x] Add GitHub Actions workflow (`build_apk.yml`) to compile the Rust `.so` and build APKs
-- [ ] Add the Kotlin side of the JNI contract (`KomoCoreBridge.kt`)
+- [x] Add the Kotlin side of the JNI contract (`KomoCoreBridge.kt`) and connect OCR text to Rust normalization/deduplication
 - [ ] Build the settings screen for source language (`ja`, `zh-Hans`, `zh-Hant`), target language, and backend mode
 
 ### Phase 2 — Screen OCR & Floating Overlay (v0.2)
@@ -108,7 +108,7 @@ Never commit the keystore to the repository.
 - [ ] Build draggable floating control bubble (`FloatingBubbleService.kt`) with quick start/pause/hide toggles
 - [ ] Add resizable dialogue region selector (`RegionSelectorView.kt`) with per-game saved box coordinates
 - [ ] Add Rust image preprocessing: grayscale conversion, adaptive contrast thresholding, inversion for light-on-dark VN text, and border padding
-- [ ] Support Japanese (`ja`), Simplified Chinese (`zh-Hans`), and Traditional Chinese (`zh-Hant`) OCR pipelines
+- [x] Expose Japanese (`ja`), Simplified Chinese (`zh-Hans`), and Traditional Chinese (`zh-Hant`) OCR selection through the shared Chinese ML Kit recognizer
 - [ ] Render non-focusable, click-through subtitle overlay with font size, color, outline, and background opacity controls
 
 ### Phase 3 — Tyranor Next Auto-Translate & Smart Pipeline (v0.3)

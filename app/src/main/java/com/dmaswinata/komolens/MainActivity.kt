@@ -183,7 +183,7 @@ private fun KomoLensApp() {
                 AppTab.SETTINGS -> {
                     Panel("Source language") {
                         LanguageChoices(
-                            options = listOf("ja" to "Japanese", "zh" to "Chinese", "en" to "English"),
+                            options = listOf("ja" to "Japanese", "zh-Hans" to "Chinese (Simplified)", "zh-Hant" to "Chinese (Traditional)", "en" to "English"),
                             selected = source,
                             onPick = { source = it },
                         )
@@ -224,7 +224,8 @@ private fun KomoLensApp() {
 
 private fun sourceLabel(code: String): String = when (code) {
     "ja" -> "Japanese"
-    "zh" -> "Chinese"
+    "zh-Hans" -> "Chinese (Simplified)"
+    "zh-Hant" -> "Chinese (Traditional)"
     else -> "English"
 }
 
