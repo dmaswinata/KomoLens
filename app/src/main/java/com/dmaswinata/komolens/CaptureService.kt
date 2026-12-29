@@ -23,6 +23,7 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlin.math.abs
 
 class CaptureService : Service() {
@@ -51,10 +52,11 @@ class CaptureService : Service() {
         val source = intent.getStringExtra("source") ?: "ja"
         val target = intent.getStringExtra("target") ?: "id"
         bottomOnly = intent.getBooleanExtra("bottomOnly", true)
-        recognizer = if (source == "ja") {
-            TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
-        } else {
-            TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+        serviceOpacity = intent.getFloatExtra("overlayOpacity", 0.92f).coerceIn(0.25f, 1f)
+        recognizer = when (source) {
+            "ja" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+            "zh", "zh-Hans", "zh-Hant" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+            else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         }
         translator = Translation.getClient(
             TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build()
@@ -127,6 +129,10 @@ class CaptureService : Service() {
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
     )
 
+    private fun intentOpacity(): Float = serviceOpacity
+
+    private var serviceOpacity: Float = 0.92f
+
     private fun showOverlay() {
         val text = TextView(this).apply {
             setTextColor(Color.WHITE)
@@ -136,6 +142,7 @@ class CaptureService : Service() {
             visibility = View.GONE
             setOnClickListener { visibility = View.GONE }
         }
+        text.alpha = (intentOpacity()).coerceIn(0.25f, 1f)
         windows.addView(text, params(-1, -2).apply { gravity = Gravity.TOP })
         card = text
 
