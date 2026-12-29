@@ -23,6 +23,7 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlin.math.abs
 
 class CaptureService : Service() {
@@ -51,10 +52,11 @@ class CaptureService : Service() {
         val source = intent.getStringExtra("source") ?: "ja"
         val target = intent.getStringExtra("target") ?: "id"
         bottomOnly = intent.getBooleanExtra("bottomOnly", true)
-        recognizer = if (source == "ja") {
-            TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
-        } else {
-            TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+        serviceOpacity = intent.getFloatExtra("overlayOpacity", 0.92f).coerceIn(0.25f, 1f)
+        recognizer = when (source) {
+            "ja" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+            "zh", "zh-Hans", "zh-Hant" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+            else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         }
         translator = Translation.getClient(
             TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build()
@@ -127,16 +129,60 @@ class CaptureService : Service() {
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
     )
 
+    private fun intentOpacity(): Float = serviceOpacity
+
+    private var serviceOpacity: Float = 0.92f
+
     private fun showOverlay() {
         val text = TextView(this).apply {
             setTextColor(Color.WHITE)
             textSize = 16f
+            maxWidth = dp(320)
             setPadding(dp(16), dp(12), dp(16), dp(12))
             background = rounded(Color.parseColor("#E62C2438"), 18)
             visibility = View.GONE
-            setOnClickListener { visibility = View.GONE }
         }
-        windows.addView(text, params(-1, -2).apply { gravity = Gravity.TOP })
+        text.alpha = intentOpacity().coerceIn(0.25f, 1f)
+        val cardParams = params(dp(320), -2).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = dp(16)
+            y = dp(72)
+        }
+        var cardDownX = 0f
+        var cardDownY = 0f
+        var cardStartX = cardParams.x
+        var cardStartY = cardParams.y
+        var cardMoved = false
+        text.setOnTouchListener { view, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    cardDownX = event.rawX
+                    cardDownY = event.rawY
+                    cardStartX = cardParams.x
+                    cardStartY = cardParams.y
+                    cardMoved = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - cardDownX
+                    val dy = event.rawY - cardDownY
+                    if (abs(dx) > dp(5) || abs(dy) > dp(5)) cardMoved = true
+                    if (cardMoved) {
+                        cardParams.x = (cardStartX + dx).toInt().coerceAtLeast(0)
+                        cardParams.y = (cardStartY + dy).toInt().coerceAtLeast(0)
+                        windows.updateViewLayout(view, cardParams)
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!cardMoved) view.visibility = View.GONE
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> true
+                else -> false
+            }
+        }
+        windows.addView(text, cardParams)
         card = text
 
         val button = TextView(this).apply {
